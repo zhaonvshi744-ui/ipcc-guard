@@ -1,0 +1,14 @@
+name: build
+on: [push]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          clang -arch arm64e -isysroot $SDK -dynamiclib -framework Foundation -framework UIKit -o IPCCGuard.dylib *.m
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IPCCGuard
+          path: IPCCGuard.dylib
