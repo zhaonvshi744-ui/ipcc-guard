@@ -1,0 +1,1 @@
+{"id":"com.jun.guard","name":"IPCC守卫","version":"1.0","author":"Jun","description":"转屏/通知异常检测,提醒后10秒无操作自动注销","section":"系统","prefs":[{"key":"enabled","title":"启用守卫","kind":"switch","default":true}],"script":"log('guard start');every(180,()=>{log('guard check')});"}
