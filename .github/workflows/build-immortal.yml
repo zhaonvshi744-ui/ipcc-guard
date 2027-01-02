@@ -1,12 +1,26 @@
 name: build-immortal
-on: [push]
+
+on: [push, workflow_dispatch]
+
 jobs:
   build:
     runs-on: macos-latest
     steps:
-      - run: git clone https://github.com/sergealagon/ImmortalizerJailed.git src
-      - run: ls -R src | head -n 100
-      - uses: actions/upload-artifact@v4
+      - name: Clone ImmortalizerJailed 4.0
+        run: git clone --depth 1 https://github.com/sergealagon/ImmortalizerJailed.git src
+      - name: Install Theos
+        uses: Randomblock1/theos-action@v1
+      - name: Install iOS SDK
+        run: |
+          git clone --depth 1 https://github.com/theos/sdks.git /tmp/sdks
+          cp -a /tmp/sdks/iPhoneOS16.5.sdk $THEOS/sdks/
+      - name: Build Dylib
+        working-directory: src
+        run: make FINALPACKAGE=1 -j$(sysctl -n hw.ncpu)
+      - name: Upload Dylib Artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: immortal-src
-          path: src
+          name: ImmortalizerJailed-4.0-Dylib
+          path: |
+            src/.theos/obj/ZImmortalizerJailed.dylib
+            src/tools/patch-ipa.sh
